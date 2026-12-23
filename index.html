@@ -1,22 +1,239 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mimo Weather</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="mimo-kit.css"><script src="https://ahmedemad0311.github.io/Mimo-Assets/mimo-intro.js"></script><script src="mimo-kit.js"></script><style>:root{--ac:#38bdf8;--ac2:#818cf8}body{transition:background 1s}
-.hero{padding:40px 0;text-align:center}.sb{display:flex;gap:8px;max-width:520px;margin:18px auto}.big{font-size:6rem;line-height:1;animation:fl 4s ease-in-out infinite alternate}@keyframes fl{to{transform:translateY(-10px)}}.tmp{font-size:4.4rem;font-weight:900}
-.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.fc .card{text-align:center;padding:14px}.fc .e{font-size:2.2rem}.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0}.st .card{text-align:center}.st b{display:block;font-size:1.4rem}
-.cities{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.cities button{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
-#pt{position:fixed;inset:0;z-index:-1;pointer-events:none}.hr{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}.hr div{flex:0 0 74px;text-align:center;background:var(--card);border-radius:12px;padding:10px 4px;border:1px solid var(--line)}
-</style></head><body><canvas id="pt"></canvas>
-<div class="nav"><div class="wrap"><div class="logo">⛅ Mimo Weather</div><a class="back" href="https://ahmedemad0311.github.io/Ahmed-Qunana-Portfolio/">← البورتفوليو</a></div></div>
-<div class="wrap"><section class="hero"><div class="sb"><input id="q" placeholder="🔍 اكتب اسم مدينة..."><button class="btn" onclick="srch()">بحث</button></div><div class="cities" id="ci"></div><div id="now" style="margin-top:30px"><p class="mut">بيحمّل...</p></div></section><div id="more"></div></div><div class="foot">Mimo Weather · بيانات من Open-Meteo (مجانية) · صنع Ahmed Qunana</div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<title>الطقس · Mimo</title>
+<meta name="description" content="طقس أي مدينة: ابحث بالاسم، شوف الحرارة والحالة والرطوبة والريح، واحفظ مدنك المفضلة.">
+<script src="https://ahmedemad0311.github.io/Mimo-Assets/mimo-intro.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0d;--p:#141419;--ln:#26262e;--ink:#eceff2;--dim:#9aa1a9;--ac:#ff4757;--ac2:#ffa53b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:18px 16px 78px;max-width:1080px;margin:0 auto}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:clamp(1.5rem,4vw,2.3rem);margin:0;font-weight:900;letter-spacing:-.5px}
+.en{color:var(--ac);font-weight:800;font-size:.85rem;letter-spacing:2px;text-transform:uppercase}
+.lead{color:var(--dim);font-size:.9rem;line-height:1.7;margin:8px 0 20px;max-width:60ch}
+.panel{background:var(--p);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:14px}
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.phead h2{font-size:.95rem;margin:0;font-weight:800}
+.line{flex:1;height:1px;background:var(--ln)}
+.idx{color:var(--dim);font-size:.7rem;letter-spacing:1px}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:#0a0a0f;touch-action:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font-family:inherit;font-size:.82rem;font-weight:700;color:var(--ink);background:#1b1b22;border:1px solid var(--ln);border-radius:999px;padding:8px 14px;cursor:pointer}
+button.on,button:hover{border-color:var(--ac);color:#fff}
+input[type=range]{accent-color:var(--ac);width:100%}
+input[type=text],input[type=number]{font-family:inherit;background:#101016;color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font-size:.9rem;width:100%}
+label{font-size:.78rem;color:var(--dim);display:block;margin-bottom:5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.kpi{background:#101016;border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.72rem;color:var(--dim)}
+footer{margin-top:22px;color:var(--dim);font-size:.72rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#mute{position:fixed;left:14px;bottom:14px;z-index:5}
+@media(max-width:520px){body{padding:14px 12px 78px}}
+</style>
+</head>
+<body>
+<header><h1>الطقس</h1><span class="en">MIMO WEATHER</span></header>
+<p class="lead">اكتب اسم أي مدينة وتشوف الحرارة والحالة والرطوبة والريح، وتقدر تحفظ مدنك المفضلة ترجعلها بضغطة.</p>
+<div id="prog" style="position:fixed;top:0;right:0;height:3px;width:0;z-index:9;background:linear-gradient(90deg,var(--ac),var(--ac2))"></div>
+
+<section class="panel">
+  <div class="phead"><h2>دوّر على مدينة</h2><span class="line"></span><span class="idx">01</span></div>
+  <div class="row">
+    <input id="q" type="text" placeholder="اكتب اسم المدينة… القاهرة، دبي، لندن" autocomplete="off" style="flex:1">
+    <button id="go" class="on">بحث</button>
+  </div>
+  <div class="row" id="hits" style="margin-top:10px"></div>
+  <div class="row" id="fav" style="margin-top:10px"></div>
+</section>
+
+<section class="panel">
+  <div class="phead"><h2>دلوقتي</h2><span class="line"></span><span class="idx">02</span></div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <canvas id="ci" style="width:96px;height:96px;flex:0 0 96px"></canvas>
+    <div style="flex:1;min-width:150px">
+      <b id="now" style="font-size:1.5rem">—</b>
+      <div id="pt" style="color:var(--dim);font-size:.84rem;margin-top:2px">اكتب اسم مدينة فوق</div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b id="k_tmp">--°</b><span>الحرارة</span></div>
+    <div class="kpi"><b id="k_fl">--°</b><span>بتحس بـ</span></div>
+    <div class="kpi"><b id="k_wd">--</b><span>الريح كم/س</span></div>
+    <div class="kpi"><b id="k_hm">--</b><span>الرطوبة ٪</span></div>
+  </div>
+  <p id="msg" style="color:var(--dim);font-size:.76rem;line-height:1.8;margin:10px 0 0"></p>
+</section>
+
+<section class="panel">
+  <div class="phead"><h2>خمسة أيام</h2><span class="line"></span><span class="idx">03</span></div>
+  <div id="more" class="fc"></div>
+</section>
+
+<style>
+.fc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.fcard{background:#101016;border:1px solid var(--ln);border-radius:12px;padding:8px 6px;text-align:center}
+.fcard b{display:block;font-size:.7rem;color:var(--dim);margin-bottom:4px}
+.fcard i{display:block;font-style:normal;font-size:.76rem;color:#dfe6ee;margin-bottom:4px}
+.fcard span{font-size:.8rem;font-weight:800}
+.fcard span s{text-decoration:none;color:var(--dim);font-weight:600;font-size:.72rem}
+@media(max-width:430px){.fc{grid-template-columns:repeat(3,1fr)}}
+</style>
+
+<footer><span>Mimo · MIMO WEATHER</span><span>Mimo-Weather · batch-x</span></footer>
+<button id="mute" aria-label="الصوت">🔊</button>
 <script>
-const WM=c=>c==0?['☀️','صافي','#0ea5e9,#38bdf8']:c<3?['🌤️','غائم جزئياً','#3b82f6,#60a5fa']:c==3?['☁️','غائم','#475569,#64748b']:c<50?['🌫️','ضباب','#52525b,#71717a']:c<70?['🌧️','مطر','#1e3a8a,#334155']:c<80?['❄️','ثلج','#64748b,#cbd5e1']:c<90?['🌦️','زخات','#1d4ed8,#475569']:['⛈️','عاصفة','#312e81,#1e1b4b'];
-const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];const CT=[['القاهرة',30.04,31.24],['الإسكندرية',31.2,29.92],['دبي',25.2,55.27],['الرياض',24.71,46.68],['لندن',51.5,-0.12]];
-let cur=store.get('c',{n:'القاهرة',la:30.04,lo:31.24}),pc=[],pk='';
-$('#ci').innerHTML=CT.map(c=>`<button onclick="load('${c[0]}',${c[1]},${c[2]})">${c[0]}</button>`).join('');
-async function srch(){const q=$('#q').value.trim();if(!q)return;try{const r=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ar&name='+encodeURIComponent(q))).json();if(!r.results)return toast('مدينة مش موجودة');const c=r.results[0];load(c.name,c.latitude,c.longitude)}catch(e){toast('مشكلة في الاتصال')}}
-async function load(n,la,lo){cur={n,la,lo};store.set('c',cur);$('#now').innerHTML='<p class="mut">بيحمّل...</p>';try{const r=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`)).json();show(r)}catch(e){$('#now').innerHTML='<p class="mut">مقدرتش أجيب الطقس، جرّب تاني.</p>'}}
-function show(r){const c=r.current,w=WM(c.weather_code);document.body.style.background=`linear-gradient(160deg,${w[2]},#0b0d14 70%)`;pk=c.weather_code>=50&&c.weather_code<70?'rain':c.weather_code>=70&&c.weather_code<80?'snow':'';
- $('#now').innerHTML=`<div class="big">${w[0]}</div><h2 style="margin-top:10px">${cur.n}</h2><div class="tmp">${Math.round(c.temperature_2m)}°</div><div class="mut">${w[1]} · تحس كأنها ${Math.round(c.apparent_temperature)}°</div>`;
- const h=new Date().getHours(),hr=r.hourly.time.map((t,i)=>i).filter(i=>i>=h&&i<h+24);
- $('#more').innerHTML=`<div class="st"><div class="card"><span class="mut">💧 الرطوبة</span><b>${c.relative_humidity_2m}%</b></div><div class="card"><span class="mut">💨 الرياح</span><b>${c.wind_speed_10m} كم/س</b></div><div class="card"><span class="mut">⬆️ العظمى</span><b>${Math.round(r.daily.temperature_2m_max[0])}°</b></div><div class="card"><span class="mut">⬇️ الصغرى</span><b>${Math.round(r.daily.temperature_2m_min[0])}°</b></div></div><h2>⏰ الساعات الجاية</h2><div class="hr">${hr.map(i=>`<div><small class="mut">${r.hourly.time[i].slice(11,16)}</small><div style="font-size:1.6rem;border:0;background:none;padding:2px">${WM(r.hourly.weather_code[i])[0]}</div><b>${Math.round(r.hourly.temperature_2m[i])}°</b></div>`).join('')}</div><h2 style="margin-top:26px">📅 7 أيام</h2><div class="fc">${r.daily.time.map((t,i)=>`<div class="card"><b>${i?DN[new Date(t).getDay()]:'النهاردة'}</b><div class="e">${WM(r.daily.weather_code[i])[0]}</div><span>${Math.round(r.daily.temperature_2m_max[i])}°</span> <span class="mut">${Math.round(r.daily.temperature_2m_min[i])}°</span></div>`).join('')}</div>`}
-const cv=$('#pt'),x=cv.getContext('2d');let P=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:Math.random()*2+1}));function loop(){requestAnimationFrame(loop);cv.width=innerWidth;cv.height=innerHeight;if(!pk)return;x.strokeStyle=x.fillStyle='rgba(200,225,255,.7)';P.forEach(p=>{p.y+=pk=='rain'?.02*p.s:.004*p.s;p.x+=pk=='rain'?-.003:Math.sin(p.y*20)*.0008;if(p.y>1){p.y=0;p.x=Math.random()}const X=p.x*cv.width,Y=p.y*cv.height;if(pk=='rain'){x.beginPath();x.moveTo(X,Y);x.lineTo(X-3,Y+14);x.stroke()}else{x.beginPath();x.arc(X,Y,p.s,0,7);x.fill()}})}loop();
-$('#q').onkeydown=e=>{if(e.key=='Enter')srch()};load(cur.n,cur.la,cur.lo);
-</script></body></html>
+(function(){
+  var on=true, ctx=null;
+  var b=document.getElementById('mute');
+  function ac(){ if(!ctx){ try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
+  function beep(f,d,type){
+    if(!on) return; var c=ac(); if(!c) return;
+    var o=c.createOscillator(), g=c.createGain();
+    o.type=type||'sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.16,c.currentTime+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+(d||.15));
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+(d||.15)+.02);
+  }
+  window.MIMO_SFX={beep:beep,on:function(){return on}};
+  window.fitCanvas=function(cv,ratio){
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    var w=Math.max(240,cv.clientWidth||cv.parentNode.clientWidth-28);
+    var h=Math.round(w*ratio);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px'; cv.style.width='100%';
+    var cx=cv.getContext('2d'); cx.setTransform(dpr,0,0,dpr,0,0);
+    return {w:w,h:h,cx:cx};
+  };
+  b.onclick=function(){ on=!on; b.textContent=on?'🔊':'🔇'; };
+  window.addEventListener('pointerdown',function(){ac()},{once:true});
+})();
+</script>
+<script>
+addEventListener('scroll',function(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight||1;var p=document.getElementById('prog');if(p)p.style.width=(h.scrollTop/m*100)+'%';},{passive:true});
+var ARD='٠١٢٣٤٥٦٧٨٩';function ar(x){return String(x).replace(/[0-9]/g,function(d){return ARD[+d]})}
+
+var $=function(s){return document.querySelector(s)};
+var CODES={0:['صحو','clear'],1:['صحو غالباً','clear'],2:['غيوم متفرقة','cloudy'],3:['غيوم','cloudy'],
+ 45:['شبورة','fog'],48:['شبورة متجمدة','fog'],51:['رش خفيف','rain'],53:['رش','rain'],55:['رش غزير','rain'],
+ 61:['مطر خفيف','rain'],63:['مطر','rain'],65:['مطر غزير','rain'],71:['تلج خفيف','snow'],73:['تلج','snow'],
+ 75:['تلج غزير','snow'],80:['زخات','rain'],81:['زخات','rain'],82:['زخات غزيرة','rain'],
+ 95:['رعد','storm'],96:['رعد وبرد','storm'],99:['رعد غزير','storm']};
+function info(c){ return CODES[c]||['جو متغير','cloudy']; }
+var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var cur=null, favs=[];
+try{ favs=JSON.parse(localStorage.getItem('mimo-weather-favs')||'[]')||[] }catch(e){ favs=[] }
+function saveFav(){ try{ localStorage.setItem('mimo-weather-favs',JSON.stringify(favs.slice(0,8))) }catch(e){} window.__probe={city:cur?cur.name:null, favs:favs.length}; }
+function icon(mode){
+  var cv=$('#ci'); var dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=96*dpr; cv.height=96*dpr;
+  var cx=cv.getContext('2d'); cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,96,96);
+  if(mode==='clear'){
+    cx.fillStyle='#ffd166'; cx.beginPath(); cx.arc(48,48,18,0,6.283); cx.fill();
+    cx.strokeStyle='rgba(255,209,102,.55)'; cx.lineWidth=2;
+    for(var i=0;i<8;i++){ var a=i*Math.PI/4; cx.beginPath(); cx.moveTo(48+Math.cos(a)*25,48+Math.sin(a)*25); cx.lineTo(48+Math.cos(a)*33,48+Math.sin(a)*33); cx.stroke(); }
+  } else {
+    cx.fillStyle=mode==='storm'?'#5a6472':'#cfd8e3';
+    cx.beginPath(); cx.arc(38,44,15,0,6.283); cx.arc(58,42,19,0,6.283); cx.arc(70,52,13,0,6.283); cx.fill();
+    cx.fillRect(30,50,44,12);
+    if(mode==='rain'||mode==='storm'){ cx.strokeStyle='#6fb1e0'; cx.lineWidth=2.4;
+      [40,52,64].forEach(function(x){ cx.beginPath(); cx.moveTo(x,68); cx.lineTo(x-3,80); cx.stroke(); }); }
+    if(mode==='snow'){ cx.fillStyle='#eaf3ff'; [40,52,64].forEach(function(x){ cx.beginPath(); cx.arc(x,74,2.6,0,6.283); cx.fill(); }); }
+    if(mode==='fog'){ cx.strokeStyle='#9fb0c4'; cx.lineWidth=2; [66,74,82].forEach(function(y){ cx.beginPath(); cx.moveTo(26,y); cx.lineTo(70,y); cx.stroke(); }); }
+    if(mode==='storm'){ cx.strokeStyle='#ffd166'; cx.lineWidth=3; cx.beginPath(); cx.moveTo(50,64); cx.lineTo(44,76); cx.lineTo(52,76); cx.lineTo(46,88); cx.stroke(); }
+  }
+}
+function paint(){
+  var c=cur; if(!c) return;
+  $('#now').textContent = ar(Math.round(c.temp))+'° · '+info(c.code)[0];
+  $('#pt').textContent = c.name + (c.country? ' · '+c.country : '');
+  $('#k_tmp').textContent = ar(Math.round(c.temp))+'°';
+  $('#k_fl').textContent = c.feels==null?'--°':ar(Math.round(c.feels))+'°';
+  $('#k_wd').textContent = c.wind==null?'--':ar(Math.round(c.wind));
+  $('#k_hm').textContent = c.hum==null?'--':ar(Math.round(c.hum));
+  icon(info(c.code)[1]);
+  window.__probe={city:c.name, temp:c.temp, code:c.code, favs:favs.length};
+  window.__ok=1;
+}
+function renderFavs(){
+  var box=$('#fav'); box.innerHTML='';
+  if(!favs.length){ box.innerHTML='<span style="font-size:.74rem;color:var(--dim)">مفيش مدن محفوظة. ابحث عن مدينة ودوس «احفظ المدينة».</span>'; return; }
+  favs.forEach(function(f,i){
+    var b=document.createElement('button');
+    b.textContent=f.name;
+    b.onclick=function(){ loadAt(f.lat, f.lon, f.name, f.country); };
+    box.appendChild(b);
+  });
+  var c=document.createElement('button');
+  c.textContent='مسح المحفوظة';
+  c.onclick=function(){ favs=[]; saveFav(); renderFavs(); };
+  box.appendChild(c);
+}
+function addFav(){
+  if(!cur) return;
+  if(favs.some(function(f){return f.name===cur.name})) return;
+  favs.push({name:cur.name, lat:cur.lat, lon:cur.lon, country:cur.country||''});
+  saveFav(); renderFavs();
+}
+async function search(){
+  var q=$('#q').value.trim(); if(!q) return;
+  $('#hits').innerHTML='<span style="font-size:.76rem;color:var(--dim)">بندور…</span>';
+  try{
+    var r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=5&language=ar&format=json');
+    var j=await r.json();
+    if(!j.results||!j.results.length){ $('#hits').innerHTML='<span style="font-size:.76rem;color:var(--dim)">مفيش نتايج للاسم ده. جرّب تكتبه بالإنجليزي.</span>'; return; }
+    $('#hits').innerHTML='';
+    j.results.forEach(function(x){
+      var b=document.createElement('button');
+      b.textContent=x.name+(x.country_code?' · '+x.country_code:'');
+      b.onclick=function(){ loadAt(x.latitude, x.longitude, x.name, x.country||x.country_code||''); };
+      $('#hits').appendChild(b);
+    });
+    var f=j.results[0];
+    loadAt(f.latitude, f.longitude, f.name, f.country||f.country_code||'');
+  }catch(e){
+    $('#hits').innerHTML='<span style="font-size:.76rem;color:var(--dim)">مش عارفين نوصل لخدمة البحث دلوقتي. جرّب تاني.</span>';
+  }
+}
+async function loadAt(lat, lon, name, country){
+  $('#msg').textContent='بنجيب جو '+name+'…';
+  var u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon
+   +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'
+   +'&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto';
+  try{
+    var r=await fetch(u); if(!r.ok) throw new Error('http '+r.status);
+    var j=await r.json();
+    cur={name:name, country:country, lat:lat, lon:lon, temp:j.current.temperature_2m, feels:j.current.apparent_temperature,
+         code:j.current.weather_code, wind:j.current.wind_speed_10m, hum:j.current.relative_humidity_2m};
+    paint(); renderFavs();
+    var d=j.daily, h='';
+    for(var i=0;i<d.time.length;i++){
+      var dt=new Date(d.time[i]+'T12:00:00');
+      h+='<div class="fcard"><b>'+DAYS[dt.getDay()]+'</b><i>'+info(d.weather_code[i])[0]+'</i><span>'+ar(Math.round(d.temperature_2m_max[i]))+'° <s>'+ar(Math.round(d.temperature_2m_min[i]))+'°</s></span></div>';
+    }
+    $('#more').innerHTML=h;
+    $('#msg').innerHTML='البيانات من Open-Meteo مباشرة. <button id="saveFav" style="font-size:.72rem;padding:3px 10px;margin-inline-start:6px">احفظ المدينة</button>';
+    $('#saveFav').onclick=addFav;
+  }catch(e){
+    $('#msg').textContent='مش عارفين نجيب بيانات الجو دلوقتي. اتأكد من النت وجرّب تاني.';
+  }
+}
+$('#go').onclick=search;
+$('#q').addEventListener('keydown',function(e){ if(e.key==='Enter') search(); });
+renderFavs(); icon('clear');
+if(favs.length) loadAt(favs[0].lat, favs[0].lon, favs[0].name, favs[0].country||'');
+window.__probe={city:null, favs:favs.length};
+window.__ok=1;
+
+</script>
+</body>
+</html>
